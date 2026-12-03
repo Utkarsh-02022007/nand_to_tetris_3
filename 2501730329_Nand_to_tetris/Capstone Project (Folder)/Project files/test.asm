@@ -1,6 +1,0 @@
-(LOOP)
-@LOOP
-0;JMP
-
-(LOOP)
-@0
