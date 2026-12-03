@@ -1,16 +1,14 @@
-
 // Box.asm
 // Student: Utkarsh Yadav
 // Roll No: 2501730329
-// Assignment K = 29
 //
-// Starting Row = 10
-// Starting Column = 9
-// Height = 59 rows
-// Width = 79 pixels
-// Starting Address = 16704
-// Words per row = 6
-// Actual row gap = 26
+// Starting Column = 10
+// Starting Row = 1
+// Width = 30 pixels
+// Height = 20 rows
+// Words per row = 3
+// Actual row gap = 29
+// Starting address = 16416
 
 (MAIN)
     @KBD
@@ -28,29 +26,29 @@
     M=-1
 
 (DRAW)
-    // Starting address = SCREEN + 320
+    // Starting address = SCREEN + 32 (row 1, column 0 word)
     @SCREEN
     D=A
-    @320
+    @32
     D=D+A
     @addr
     M=D
 
-    // Height = 59 rows
-    @59
+    // Height = 20 rows
+    @20
     D=A
     @rows
     M=D
 
 (ROW)
-    // WORD 1: 7 pixels (columns 9 to 15)
+    // WORD 1: 6 pixels (columns 10-15 = bits 10-15)
     @color
     D=M
     @W1BLACK
     D;JLT
 
-    // White: clear bits 9 to 15
-    @511
+    // White: clear bits 10-15 (AND with 1023)
+    @1023
     D=A
     @addr
     A=M
@@ -59,10 +57,9 @@
     0;JMP
 
 (W1BLACK)
-    // Black: set bits 9 to 15
-    @511
-    D=A
-    D=!D
+    // Black: set bits 10-15 (OR with -1024)
+    @1024
+    D=-A
     @addr
     A=M
     M=D|M
@@ -71,73 +68,46 @@
     @addr
     M=M+1
 
-    // WORD 2: 16 pixels
+    // WORD 2: 16 pixels (columns 16-31, full word)
     @color
     D=M
     @addr
     A=M
     M=D
+
     @addr
     M=M+1
 
-    // WORD 3: 16 pixels
+    // WORD 3: 8 pixels (columns 32-39 = bits 0-7)
     @color
     D=M
-    @addr
-    A=M
-    M=D
-    @addr
-    M=M+1
-
-    // WORD 4: 16 pixels
-    @color
-    D=M
-    @addr
-    A=M
-    M=D
-    @addr
-    M=M+1
-
-    // WORD 5: 16 pixels
-    @color
-    D=M
-    @addr
-    A=M
-    M=D
-    @addr
-    M=M+1
-
-    // WORD 6: 8 pixels
-    @color
-    D=M
-    @W6BLACK
+    @W3BLACK
     D;JLT
 
-    // White: clear first 8 pixels
+    // White: clear bits 0-7 (AND with -256)
     @255
     D=A
     D=!D
     @addr
     A=M
     M=D&M
-    @W6DONE
+    @W3DONE
     0;JMP
 
-(W6BLACK)
-    // Black: set first 8 pixels
+(W3BLACK)
+    // Black: set bits 0-7 (OR with 255)
     @255
     D=A
     @addr
     A=M
     M=D|M
 
-(W6DONE)
+(W3DONE)
     @addr
     M=M+1
 
-    // Move to next screen row
-    // 32 - 6 = 26
-    @26
+    // Move to next screen row (3 words used + 29 = 32)
+    @29
     D=A
     @addr
     M=D+M
@@ -149,5 +119,7 @@
     @ROW
     D;JGT
 
+    // Repeat keyboard checking
     @MAIN
     0;JMP
+    
